@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>總經理室 示範頁（假資料）</title>
+<style>
+:root{--bg:#313338;--side:#2b2d31;--rail:#1e1f22;--txt:#dbdee1;--mute:#949ba4;--acc:#5865f2;--ok:#23a55a;--warn:#f0b232;--line:#3f4147}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:var(--rail);color:var(--txt);font-size:15px}
+.banner{background:#f0b232;color:#1e1f22;text-align:center;padding:6px;font-size:13px;font-weight:600}
+.tour{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#111214}
+.tour button{flex:none;border:0;border-radius:16px;padding:7px 12px;background:#2b2d31;color:var(--txt);font-size:13px;cursor:pointer}
+.tour button.on{background:var(--acc);color:#fff}
+.app{display:flex;height:calc(100vh - 92px);min-height:480px}
+.rail{width:64px;background:var(--rail);display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px}
+.srv{width:46px;height:46px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;position:relative;text-align:center;line-height:1.1}
+.srv.on{border-radius:14px;background:var(--acc);color:#fff}
+.srv .dot{position:absolute;right:-2px;bottom:-2px;background:#f23f43;color:#fff;border-radius:9px;font-size:11px;padding:0 5px}
+.side{width:230px;background:var(--side);display:flex;flex-direction:column}
+.side h3{margin:0;padding:14px 12px;font-size:15px;border-bottom:1px solid var(--rail)}
+.ch{padding:6px 12px;color:var(--mute);cursor:pointer}
+.ch.on{color:#fff;background:#404249;border-radius:4px;margin:0 6px}
+.slots{margin:10px 8px;padding:8px;border-radius:6px;background:var(--rail);font-size:12px;color:var(--mute)}
+.slots .bar{display:flex;gap:4px;margin-top:6px}
+.slots .bar span{flex:1;height:8px;border-radius:4px;background:#3f4147}
+.slots .bar span.busy{background:var(--warn)}
+.slots .bar span.idle{background:var(--ok)}
+.th{padding:4px 12px 4px 26px;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th.on{color:#fff}
+.th b{font-weight:600}
+.main{flex:1;display:flex;flex-direction:column;background:var(--bg);min-width:0}
+.top{padding:12px 16px;border-bottom:1px solid var(--rail);font-weight:600;display:flex;gap:8px;align-items:center}
+.top small{color:var(--mute);font-weight:400}
+.msgs{flex:1;overflow-y:auto;padding:12px 16px}
+.m{display:flex;gap:10px;margin:12px 0}
+.av{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.av.j{background:#eb459e}.av.c{background:#5865f2}.av.o{background:#80848e}.av.s{background:#23a55a}
+.who{font-weight:600}.who .t{color:var(--mute);font-weight:400;font-size:12px;margin-left:6px}
+.bot{background:var(--acc);color:#fff;font-size:10px;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:2px}
+.body{line-height:1.55;white-space:pre-wrap}
+.threadcard{margin-top:6px;border-left:3px solid var(--line);padding:6px 10px;background:#2b2d31;border-radius:4px;font-size:13px;cursor:pointer}
+.threadcard:hover{background:#35373c}
+.sys{color:var(--mute);font-size:13px;margin:10px 0 10px 48px}
+.note{margin:10px 0;padding:10px 12px;border-radius:6px;background:#1e1f22;border:1px dashed #5865f2;color:#c9cdfb;font-size:13px;line-height:1.6}
+.inp{padding:12px 16px 16px}
+.inp form{display:flex;gap:8px}
+.inp input{flex:1;background:#383a40;border:0;border-radius:8px;padding:12px;color:var(--txt);font-size:15px}
+.inp button{border:0;border-radius:8px;background:var(--acc);color:#fff;padding:0 16px;font-size:15px}
+.doc{background:#fff;color:#222;border-radius:6px;padding:14px 16px;line-height:1.7;font-size:14px}
+.doc h4{margin:0 0 6px}.doc .blk{border-top:1px solid #ddd;padding:8px 0}
+.doc .busy{background:#fff4d6;border-radius:4px;padding:6px 8px}
+@media(max-width:720px){.th b{display:none}.side{width:150px}.rail{width:54px}.srv{width:40px;height:40px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="banner">示範頁｜資料全是假的，按得動但不會真的送出</div>
+<div class="tour" id="tour"></div>
+<div class="app">
+  <div class="rail" id="rail"></div>
+  <div class="side" id="side"></div>
+  <div class="main">
+    <div class="top" id="top"></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="inp" id="inp"></div>
+  </div>
+</div>
+<script>
+const J={n:'瓊安',a:'j',l:'瓊'},C={n:'小特助',a:'c',l:'特',bot:1},O={n:'行銷專案經理',a:'o',l:'行',bot:1},S={n:'系統通報員',a:'s',l:'通',bot:1};
+let clock=9*60+10;const tick=()=>{clock+=1;return String(Math.floor(clock/60)).padStart(2,'0')+':'+String(clock%60).padStart(2,'0')};
+const st={view:'office',thread:null,threads:[],top:[],dm:[],summary:[],busy:[]};
+function T(title,state,msgs){return {id:Math.random().toString(36).slice(2),title,state,msgs,status:'進行中'}}
+function m(u,body,extra){return Object.assign({u,body,t:tick()},extra||{})}
+
+function seed(){
+  st.threads=[];st.top=[];st.summary=[];st.busy=[];st.note='';
+  st.dm=[m(S,'【早報 08:45】昨天三個部門共完成 4 件，人資有 1 件卡住（等面試時間）。'),
+         m(J,'早，今天天氣怎樣'),m(C,'台北晴，最高 31 度，下午三點後有短暫雷陣雨。')];
+}
+const tours=[
+ ['① 打字就開串',()=>{seed();st.view='office';st.thread=null;render();
+   note('在下面輸入框打任何一句話送出（不用 @ 誰），看它自動開一串、小特助在串裡回。')}],
+ ['② 四串同時跑',()=>{seed();st.view='office';
+   addThread('六月租金對帳表要多一欄押金','busy','我在核對 Ragic 的押金欄位，約 5 分鐘。');
+   addThread('幫行銷部排下週三篇貼文','busy','已派給行銷部（行銷專案經理），做完會貼回這串。');
+   addThread('三重店漏水的報修怎麼還沒派','idle','查到了：報修單還停在「待派工」，我已提醒工務。');
+   addThread('104 那位應徵設計助理的回覆','busy','草稿寫好了，回「送」我就回給她。');
+   st.thread=null;render();note('左邊「分身狀態」四格：黃色＝正在做事，綠色＝講完了在等妳。四串彼此不會卡住，妳可以在任何一串繼續講。')}],
+ ['③ 第五串',()=>{tours[1][1]();
+   const i=st.threads.findIndex(t=>t.state==='idle');const old=st.threads[i];old.state='off';
+   old.msgs.push(m(C,'',{sys:'這串先收起來騰位子（最久沒講話）。妳回來講話我會先讀完前面再接。'}));
+   addThread('幫我查一下勞基法加班費怎麼算','busy','（第五串）我在查法規資料庫，約 1 分鐘。');
+   render();note('四串滿了又開第五串：有在等妳的，就先收起「最久沒講話」那串騰位子。\n如果四串都在做事，小特助會在第五串回「四串都在忙，有一串空下來我就接這串」。')}],
+ ['④ 收起後叫回',()=>{seed();st.view='office';
+   const t=addThread('六月租金對帳表要多一欄押金','off','好，我先做一版給妳看。');
+   t.msgs.push(m(C,'',{sys:'閒置 4 小時，這串先收起來。'}));
+   st.thread=t.id;render();
+   note('這串的分身已經收起來了。在下面輸入框回一句（例如「做好了嗎」），看新的分身先讀完前面再接話。')}],
+ ['⑤ 分身摘要',()=>{seed();st.view='summary';
+   st.summary=[
+     {title:'六月租金對帳表要多一欄押金',d:'10/5 09:12',a:'對帳表要加押金欄。',b:'押金抓 Ragic 合約的「押金」欄，不另外建。',c:'等工程師做完給瓊安看。'},
+     {title:'幫行銷部排下週三篇貼文',d:'10/5 09:20',a:'下週三篇貼文排程。',b:'主題：秋季換約、三重店開幕週年、小吳哥問答。',c:'等行銷部交稿，到了貼回串裡接審稿。'}];
+   st.busy=[{who:'租金對帳那串',what:'租金對帳表（Ragic 報表）'}];render()}],
+ ['⑥ 私訊照舊',()=>{seed();st.view='dm';render();
+   note('私訊還是本尊：快問快答、08:45 早報、部門完成通知都在這裡。\n本尊回話前會先看「分身摘要」，所以問「行銷那件好了沒」它也知道。');}],
+ ['⑦ 別人講話不理',()=>{seed();st.view='office';
+   st.top.push(m(O,'請問總經理，下週貼文要用哪張照片？'));
+   st.top.push(m(C,'',{sys:'（小特助不回，也不開串——總經理室只聽瓊安）'}));
+   st.thread=null;render();note('總經理室裡其他員工或其他人講話，分身一律不理。員工要找小特助，照舊在自己部門伺服器提及她，由本尊處理。')}],
+];
+function note(s){st.note=s;render()}
+function addThread(title,state,reply){
+  const first=m(J,title);const t=T(title,state,[first,m(C,reply)]);
+  st.top.push(Object.assign({},first,{tid:t.id}));st.threads.push(t);return t}
+function active(){return st.threads.filter(t=>t.state!=='off')}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function msgHtml(x){
+  if(x.sys)return `<div class="sys">— ${esc(x.sys)}</div>`;
+  const card=x.tid?(()=>{const t=st.threads.find(z=>z.id===x.tid);return `<div class="threadcard" onclick="openT('${t.id}')">🧵 ${esc(t.title.slice(0,18))}｜${t.msgs.length-1} 則回覆｜${t.state==='off'?'已收起':'分身在線'} ›</div>`})():'';
+  return `<div class="m"><div class="av ${x.u.a}">${x.u.l}</div><div><div class="who">${x.u.n}${x.u.bot?'<span class="bot">BOT</span>':''}<span class="t">今天 ${x.t}</span></div><div class="body">${esc(x.body)}</div>${card}</div></div>`}
+function render(){
+  const tour=document.getElementById('tour');
+  tour.innerHTML=tours.map((x,i)=>`<button onclick="go(${i})" class="${cur===i?'on':''}">${x[0]}</button>`).join('');
+  const busyN=active().length;
+  document.getElementById('rail').innerHTML=
+   `<div class="srv ${st.view==='dm'?'on':''}" onclick="view('dm')">私訊</div>
+    <div class="srv ${st.view!=='dm'?'on':''}" onclick="view('office')">總經理室${busyN?`<span class="dot">${busyN}</span>`:''}</div>
+    <div class="srv" title="示意">系統部</div><div class="srv" title="示意">行銷部</div><div class="srv" title="示意">人資部</div>`;
+  const side=document.getElementById('side');
+  if(st.view==='dm'){side.innerHTML=`<h3>私訊</h3><div class="ch on">小特助（本尊）</div>`}
+  else{
+    const cells=[0,1,2,3].map(i=>{const t=active()[i];return `<span class="${t?(t.state==='busy'?'busy':'idle'):''}"></span>`}).join('');
+    side.innerHTML=`<h3>總經理室</h3>
+     <div class="ch ${st.view==='office'&&!st.thread?'on':''}" onclick="openT(null)"># 交辦</div>
+     ${st.threads.map(t=>`<div class="th ${st.thread===t.id?'on':''}" onclick="openT('${t.id}')">${t.state==='off'?'💤':t.state==='busy'?'⏳':'💬'} <b>【${t.status}】</b>${esc(t.title)}</div>`).join('')}
+     <div class="ch ${st.view==='summary'?'on':''}" onclick="view('summary')">📄 分身摘要（筆記）</div>
+     <div class="slots">分身狀態 ${busyN}/4<div class="bar">${cells}</div><div style="margin-top:6px">黃＝做事中　綠＝等妳　💤＝已收起</div></div>`}
+  const top=document.getElementById('top'),ms=document.getElementById('msgs'),inp=document.getElementById('inp');
+  if(st.view==='dm'){top.innerHTML='@ 小特助 <small>私訊＝本尊</small>';ms.innerHTML=st.dm.map(msgHtml).join('');inp.innerHTML=form('傳訊息給 @小特助')}
+  else if(st.view==='summary'){top.innerHTML='📄 分身摘要 <small>每串做完自動寫三行，分身和本尊開工前都先讀</small>';
+    ms.innerHTML=`<div class="doc"><h4>總經理室｜分身摘要</h4>
+     <div class="busy"><b>正在動</b>（要改系統前先寫，做完刪；別串看到就先等）<br>${st.busy.map(b=>`・${esc(b.who)}：${esc(b.what)}`).join('<br>')||'・（沒有）'}</div>
+     ${st.summary.map(s=>`<div class="blk"><b>${esc(s.title)}</b>　<span style="color:#888">${s.d}｜串連結</span><br>聊了什麼：${esc(s.a)}<br>定了什麼：${esc(s.b)}<br>還差什麼：${esc(s.c)}</div>`).join('')}
+     <div class="blk" style="color:#888">超過 14 天的段落每月搬到封存檔。要細節就跟小特助說「去看租金那串」。</div></div>`;inp.innerHTML=''}
+  else if(!st.thread){top.innerHTML='# 交辦 <small>直接打字，不用 @，每則自動開一串</small>';ms.innerHTML=st.top.map(msgHtml).join('')||'<div class="sys">（還沒有訊息）</div>';inp.innerHTML=form('在 #交辦 輸入要交辦的事')}
+  else{const t=st.threads.find(z=>z.id===st.thread);top.innerHTML=`🧵 ${esc(t.title)} <small>${t.state==='off'?'分身已收起，講話就叫回':'這串＝一個分身'}</small>`;ms.innerHTML=t.msgs.map(msgHtml).join('');inp.innerHTML=form('在這串回覆')}
+  if(st.note)ms.insertAdjacentHTML('afterbegin',`<div class="note">說明：${esc(st.note)}</div>`);
+  ms.scrollTop=st.note&&!st.thread&&st.view==='office'?0:ms.scrollHeight}
+function form(ph){return `<form onsubmit="send(event)"><input id="box" placeholder="${ph}" autocomplete="off"><button>送出</button></form>`}
+let cur=0;
+function go(i){cur=i;tours[i][1]();render()}
+function view(v){st.view=v;st.thread=null;render()}
+function openT(id){st.view='office';st.thread=id;render()}
+function later(fn,ms){setTimeout(()=>{fn();render()},ms)}
+function send(e){
+  e.preventDefault();const v=document.getElementById('box').value.trim();if(!v)return;
+  if(st.view==='dm'){st.dm.push(m(J,v));render();later(()=>st.dm.push(m(C,'（本尊）收到。這件要花時間的話，建議到總經理室開一串，我在那邊慢慢做。')),900);return}
+  if(!st.thread){
+    const allBusy=active().length>=4&&active().every(t=>t.state==='busy');
+    const t=T(v,'busy',[m(J,v)]);st.threads.push(t);st.top.push(Object.assign({},t.msgs[0],{tid:t.id}));st.thread=t.id;
+    if(allBusy){t.state='off';t.msgs.push(m(C,'',{sys:'四串都在忙，有一串空下來我就接這串。'}));render();return}
+    if(active().length>4){const old=active().filter(z=>z.state==='idle'&&z.id!==t.id)[0];if(old){old.state='off';old.msgs.push(m(C,'',{sys:'這串先收起來騰位子。'}))}}
+    render();
+    later(()=>t.msgs.push(m(C,'收到，我先看分身摘要有沒有相關的串，再開始做。')),700);
+    later(()=>{t.msgs.push(m(C,`（示範）這串就是一個獨立的小特助。妳在別串講的事不會插隊到這裡，這裡做事也不會卡別串。`));t.state='idle'},1800);
+    return}
+  const t=st.threads.find(z=>z.id===st.thread);t.msgs.push(m(J,v));
+  if(t.state==='off'){const wasOff=true;t.state='busy';render();
+    later(()=>t.msgs.push(m(C,'',{sys:'新分身叫回，先讀完這串前面的內容…'})),600);
+    later(()=>{t.msgs.push(m(C,'我讀完前面了：妳要對帳表多一欄押金，上次我說先做一版。現在做好了，押金抓的是 Ragic 合約的押金欄，要我貼給妳看嗎？'));t.state='idle'},1900);return}
+  t.state='busy';render();later(()=>{t.msgs.push(m(C,'收到，接著做。'));t.state='idle'},900)}
+go(0);
+</script>
+</body>
+</html>
