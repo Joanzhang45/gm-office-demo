@@ -12,7 +12,7 @@ body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
 .tour{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#111214}
 .tour button{flex:none;border:0;border-radius:16px;padding:7px 12px;background:#2b2d31;color:var(--txt);font-size:13px;cursor:pointer}
 .tour button.on{background:var(--acc);color:#fff}
-.app{display:flex;height:calc(100vh - 92px);min-height:480px}
+.app{display:flex;height:calc(100vh - 92px);height:calc(100dvh - 92px);min-height:480px}
 .rail{width:64px;background:var(--rail);display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px}
 .srv{width:46px;height:46px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;position:relative;text-align:center;line-height:1.1}
 .srv.on{border-radius:14px;background:var(--acc);color:#fff}
@@ -73,7 +73,7 @@ function T(title,state,msgs){return {id:Math.random().toString(36).slice(2),titl
 function m(u,body,extra){return Object.assign({u,body,t:tick()},extra||{})}
 
 function seed(){
-  st.threads=[];st.top=[];st.summary=[];st.busy=[];st.note='';
+  clock=9*60+10;st.threads=[];st.top=[];st.summary=[];st.busy=[];st.note='';
   st.dm=[m(S,'【早報 08:45】昨天三個部門共完成 4 件，人資有 1 件卡住（等面試時間）。'),
          m(J,'早，今天天氣怎樣'),m(C,'台北晴，最高 31 度，下午三點後有短暫雷陣雨。')];
 }
@@ -141,12 +141,12 @@ function render(){
     ms.innerHTML=`<div class="doc"><h4>總經理室｜分身摘要</h4>
      <div class="busy"><b>正在動</b>（要改系統前先寫，做完刪；別串看到就先等）<br>${st.busy.map(b=>`・${esc(b.who)}：${esc(b.what)}`).join('<br>')||'・（沒有）'}</div>
      ${st.summary.map(s=>`<div class="blk"><b>${esc(s.title)}</b>　<span style="color:#888">${s.d}｜串連結</span><br>聊了什麼：${esc(s.a)}<br>定了什麼：${esc(s.b)}<br>還差什麼：${esc(s.c)}</div>`).join('')}
-     <div class="blk" style="color:#888">超過 14 天的段落每月搬到封存檔。要細節就跟小特助說「去看租金那串」。</div></div>`;inp.innerHTML=''}
+     <div class="blk" style="color:#888">超過 14 天的段落每月搬到封存檔。要細節就跟小特助說「去看租金那串」。</div></div>`;inp.replaceChildren()}
   else if(!st.thread){top.innerHTML='# 交辦 <small>直接打字，不用 @，每則自動開一串</small>';ms.innerHTML=st.top.map(msgHtml).join('')||'<div class="sys">（還沒有訊息）</div>';inp.innerHTML=form('在 #交辦 輸入要交辦的事')}
   else{const t=st.threads.find(z=>z.id===st.thread);top.innerHTML=`🧵 ${esc(t.title)} <small>${t.state==='off'?'分身已收起，講話就叫回':'這串＝一個分身'}</small>`;ms.innerHTML=t.msgs.map(msgHtml).join('');inp.innerHTML=form('在這串回覆')}
   if(st.note)ms.insertAdjacentHTML('afterbegin',`<div class="note">說明：${esc(st.note)}</div>`);
   ms.scrollTop=st.note&&!st.thread&&st.view==='office'?0:ms.scrollHeight}
-function form(ph){return `<form onsubmit="send(event)"><input id="box" placeholder="${ph}" autocomplete="off"><button>送出</button></form>`}
+function form(ph){return `<form onsubmit="send(event)"><input id="box" placeholder="${ph}" aria-label="${ph}" autocomplete="off"><button>送出</button></form>`}
 let cur=0;
 function go(i){cur=i;tours[i][1]();render()}
 function view(v){st.view=v;st.thread=null;render()}
@@ -154,7 +154,7 @@ function openT(id){st.view='office';st.thread=id;render()}
 function later(fn,ms){setTimeout(()=>{fn();render()},ms)}
 function send(e){
   e.preventDefault();const v=document.getElementById('box').value.trim();if(!v)return;
-  if(st.view==='dm'){st.dm.push(m(J,v));render();later(()=>st.dm.push(m(C,'（本尊）收到。這件要花時間的話，建議到總經理室開一串，我在那邊慢慢做。')),900);return}
+  if(st.view==='dm'){const dm=st.dm;dm.push(m(J,v));render();later(()=>dm.push(m(C,'（本尊）收到。這件要花時間的話，建議到總經理室開一串，我在那邊慢慢做。')),900);return}
   if(!st.thread){
     const allBusy=active().length>=4&&active().every(t=>t.state==='busy');
     const t=T(v,'busy',[m(J,v)]);st.threads.push(t);st.top.push(Object.assign({},t.msgs[0],{tid:t.id}));st.thread=t.id;
@@ -165,9 +165,14 @@ function send(e){
     later(()=>{t.msgs.push(m(C,`（示範）這串就是一個獨立的小特助。妳在別串講的事不會插隊到這裡，這裡做事也不會卡別串。`));t.state='idle'},1800);
     return}
   const t=st.threads.find(z=>z.id===st.thread);t.msgs.push(m(J,v));
-  if(t.state==='off'){const wasOff=true;t.state='busy';render();
+  if(t.state==='off'){
+    if(active().length>=4){const old=active().find(z=>z.state==='idle');
+      if(!old){t.msgs.push(m(C,'',{sys:'四串都在忙，有一串空下來我就接這串。'}));render();return}
+      old.state='off';old.msgs.push(m(C,'',{sys:'這串先收起來騰位子。'}))}
+    t.state='busy';render();
     later(()=>t.msgs.push(m(C,'',{sys:'新分身叫回，先讀完這串前面的內容…'})),600);
-    later(()=>{t.msgs.push(m(C,'我讀完前面了：妳要對帳表多一欄押金，上次我說先做一版。現在做好了，押金抓的是 Ragic 合約的押金欄，要我貼給妳看嗎？'));t.state='idle'},1900);return}
+    const recap=t.title.includes('押金')?'我讀完前面了：妳要對帳表多一欄押金，上次我說先做一版。現在做好了，押金抓的是 Ragic 合約的押金欄，要我貼給妳看嗎？':`我讀完前面了：這串在講「${t.title.slice(0,18)}」，我從上次停的地方接著做。`;
+    later(()=>{t.msgs.push(m(C,recap));t.state='idle'},1900);return}
   t.state='busy';render();later(()=>{t.msgs.push(m(C,'收到，接著做。'));t.state='idle'},900)}
 go(0);
 </script>
