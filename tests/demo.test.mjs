@@ -1,5 +1,5 @@
 // 不開瀏覽器：把 index.html 的 <script> 放進 Node vm，用假 DOM 驗證示範邏輯。
-// 執行：node --test tests/
+// 執行：node --test（在 repo 根目錄；Node 22 不接受 `node --test tests/` 這種資料夾參數）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
