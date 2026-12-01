@@ -1,6 +1,6 @@
 // 補測試：時間顯示跨整點、使用者輸入跳脫、#交辦 開新串的分身上限，以及示範頁不對外送資料。
 // 不開瀏覽器、不連外：把 index.html 的 <script> 放進 Node vm 用假 DOM 跑。
-// 執行：node --test tests/
+// 執行：node --test（在 repo 根目錄；Node 22 不接受 `node --test tests/` 這種資料夾參數）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
